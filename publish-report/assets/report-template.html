@@ -100,6 +100,9 @@
     body { background: #fff; } .theme-toggle { display: none; }
     details { break-inside: avoid; } details:not([open]) > *:not(summary) { display: block; }
   }
+  @media print { /* browsers with ::details-content: closed <details> print expanded */
+    details::details-content { content-visibility: visible; display: contents; }
+  }
 </style>
 </head>
 <body>
@@ -109,7 +112,7 @@
     <p class="subtitle">One line of scope: what was examined, on what, over what window.</p>
     <ul class="meta">
       <li><b>Date</b> 2026-10-18</li>
-      <li><b>Author</b> Name or role</li>
+      <li><b>Author</b> Name or role (configured author, verbatim)</li>
       <li><b>Scope</b> <code>branch / build / target</code></li>
     </ul>
   </header>

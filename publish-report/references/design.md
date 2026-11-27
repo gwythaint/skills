@@ -75,3 +75,16 @@ Length: as short as the evidence allows. Cut anything the reader won't act on.
 Reports are saved under `reports_dir` and served from `base_url` by a local
 web server; both are user-configurable. See *Configuration* in `SKILL.md`.
 Because the page is one file, it can also be emailed or attached as-is.
+
+## PDF output
+
+A PDF is the same page printed by headless Chromium: light theme, US Letter by
+default, every `<details>` forced open. Design for that too:
+
+- Collapsed sections are fully expanded on paper, so keep them trimmed —
+  a 2,000-line log in a `<details>` becomes 40 pages.
+- Content shown only on hover, click or in a non-default tab is lost; put the
+  numbers in visible text or a table as well.
+- Wide tables are cut at the page edge; keep columns few or use
+  `pdf_page_size: "Letter landscape"`.
+- `break-inside: avoid` on cards, figures and stat tiles keeps them whole.
