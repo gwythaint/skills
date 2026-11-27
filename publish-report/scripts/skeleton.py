@@ -5,6 +5,7 @@ with no <!doctype>, <html>, <head> or <body>. ensure_skeleton() returns a full
 document and the list of pieces it added; a complete page comes back unchanged.
 """
 import html as htmllib
+import os
 import re
 
 DOCTYPE_RE = re.compile(r"^\s*<!doctype\s+html[^>]*>", re.I)
@@ -41,7 +42,37 @@ def _fallback_title(page, fallback):
     return fallback
 
 
+ASSETS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets")
+STYLE_OPEN_RE = re.compile(r"<style\b[^>]*>(.*?)</style\s*>", re.I | re.S)
+OPT_OUT_RE = re.compile(r"<meta\b[^>]*\bname\s*=\s*[\"']?report-style[\"']?[^>]*\bcontent\s*=\s*[\"']?none", re.I)
+
+
+def _asset(name):
+    with open(os.path.join(ASSETS, name), encoding="utf-8") as f:
+        return f.read()
+
+
 def ensure_skeleton(page: str, fallback_title: str = "Report"):
+    """The page as published: the document skeleton it leaves out and, for a page
+    that brings no theme of its own (no --bg token in its styles), the standard
+    report stylesheet (assets/report.css, before the page's own styles, so they
+    still override it) and the light/dark toggle (assets/report-theme.js).
+    <meta name="report-style" content="none"> turns the stylesheet off."""
+    out, added = _ensure_skeleton(page, fallback_title)
+    own_css = "".join(m.group(1) for m in STYLE_OPEN_RE.finditer(out))
+    if "--bg:" not in own_css and not OPT_OUT_RE.search(out):
+        m = re.search(r"</title\s*>|<head\b[^>]*>", out, re.I)
+        style = "\n<style>\n" + _asset("report.css") + "</style>"
+        out = out[:m.end()] + style + out[m.end():]
+        added.append("standard stylesheet")
+        if "report-theme" not in out:
+            i = out.lower().rfind("</body")
+            out = out[:i] + "<script>\n" + _asset("report-theme.js") + "</script>\n" + out[i:]
+            added.append("theme toggle")
+    return out, added
+
+
+def _ensure_skeleton(page: str, fallback_title: str = "Report"):
     added = []
     if HTML_OPEN_RE.search(page):
         # A document with <html>: fill in only what is missing.

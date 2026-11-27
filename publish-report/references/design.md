@@ -18,7 +18,7 @@ for **the reader finding the answer in ten seconds** and trusting it.
 
 Length: as short as the evidence allows. Cut anything the reader won't act on.
 
-## Visual system (already in the template)
+## Visual system (assets/report.css, added when publishing)
 
 - Colours come from `:root` tokens: `--bg --surface --text --muted --border
   --accent --good --warn --bad`, with `-soft` variants for fills. Never
@@ -31,7 +31,7 @@ Length: as short as the evidence allows. Cut anything the reader won't act on.
 - Spacing: one rhythm (`--space` multiples). Sections separated by space, not
   rules.
 
-## Components in the template
+## Components (assets/report.css; example in assets/report-template.html)
 
 | Class | Use |
 |---|---|
