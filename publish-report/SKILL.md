@@ -17,7 +17,7 @@ description: >
 Write **one HTML fragment** (content only), publish it into the user's reports
 directory, and hand back its URL on the local web server. Publishing adds the
 document skeleton, the standard stylesheet (`assets/report.css`: theme tokens,
-light/dark, phone layout) and the light/dark toggle, so **never write CSS or the
+light/dark, phone layout) and the light/dark selector, so **never write CSS or the
 theme script yourself**: that boilerplate costs more than the report.
 
 `S=<this skill's directory>` below.
@@ -95,8 +95,12 @@ theme script yourself**: that boilerplate costs more than the report.
    `--pdf` when the user wants a PDF or it will be emailed/printed/archived.
    Same slug = update in place; before reusing a slug you didn't create this
    session, check `--list`. Fix any ERROR it prints and run it again.
-   Every page gets light/dark and the theme switch: publishing adds the switch
-   to a page with its own theme, and gives every other HTML file in the
+   Every page gets light/dark and the theme selector: a three-way control
+   **Auto · Light · Dark** at the **top right of the report's header**, inside
+   the content column on the same line as the first line (Auto, the default,
+   follows the system preference; hidden in print and PDF). Keep that spot
+   free: don't put your own button or badge there, and don't write a toggle. Publishing adds
+   the selector to a page with its own theme, and gives every other HTML file in the
    report's folder (generated coverage listings, llvm-cov HTML) a switchable
    dark theme. Files copied in later: `publish_report.py --theme-all`.
 6. **Hand back** one line: what the report concludes, and the URL (and PDF

@@ -8,8 +8,8 @@ ensure_theme(html) returns the page and what it changed:
   * a page with no dark theme at all gets one (shim=True): matching colours
     for known generated pages (gcov line listings), the browser's own dark
     rendering for unstyled pages, an inverted rendering for anything else;
-  * a page with no theme switch gets assets/report-theme.js and a small fixed
-    button, so the choice is the same one every report remembers.
+  * a page with no theme switch gets assets/report-theme.js and an Auto/Light/Dark
+    selector (top right of its <main>, or fixed to the corner if it has none), so the choice is the same one every report remembers.
 guard_css(css) does the first step for a stylesheet file. theme_dir() applies
 both to every page and stylesheet under a directory. Every step is idempotent.
 """
@@ -29,9 +29,12 @@ STYLE_RE = re.compile(r"(<style\b[^>]*>)(.*?)(</style\s*>)", re.I | re.S)
 LINK_CSS_RE = re.compile(r"<link\b[^>]*\brel\s*=\s*[\"']?stylesheet[^>]*>", re.I)
 HREF_RE = re.compile(r"\bhref\s*=\s*[\"']([^\"']+)[\"']", re.I)
 
-BUTTON_CSS = (".theme-toggle{position:fixed;bottom:12px;right:12px;z-index:2147483000;background:Canvas;"
-              "color:CanvasText;border:1px solid GrayText;border-radius:999px;padding:2px 10px;"
-              "font:13px/1.4 system-ui,sans-serif;cursor:pointer;opacity:.85}.theme-toggle:hover{opacity:1}"
+BUTTON_CSS = (".theme-toggle{float:right;position:relative;z-index:1;display:inline-flex;margin:0 0 8px 16px;"
+              "border:1px solid GrayText;border-radius:6px;overflow:hidden;font:500 12px/1 system-ui,sans-serif}"
+              ".theme-toggle.floating{float:none;position:fixed;top:12px;right:12px;z-index:2147483000;margin:0}"
+              ".theme-toggle button{font:inherit;background:Canvas;color:CanvasText;border:0;padding:5px 10px;cursor:pointer}"
+              ".theme-toggle button+button{border-left:1px solid GrayText}"
+              ".theme-toggle button[aria-checked=true]{background:Highlight;color:HighlightText}"
               "@media print{.theme-toggle{display:none}}")
 
 # Dark themes for pages that have none, written as plain dark media blocks;

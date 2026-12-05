@@ -25,8 +25,8 @@ Read this when setting the skill up, changing where reports go, or when a publis
   regenerates it; `--pdf-missing` makes `<slug>.pdf` for every report that
   has none, records it in `meta.json` and rebuilds the gallery.
 - **Light/dark everywhere** (`scripts/theme.py`): every page on the site,
-  the gallery included, follows the system theme and has a switch whose choice
-  (`localStorage` key `report-theme`) carries across pages. Publishing themes
+  the gallery included, follows the system theme and has an Auto/Light/Dark selector at the
+  top right of its content whose choice (`localStorage` key `report-theme`) carries across pages. Publishing themes
   the report's own page and every other `.html`/`.css` in its folder: a dark
   block the switch can't override is rewritten into the guarded form; a page
   with no dark theme gets one (matching colours for gcov line listings, the
