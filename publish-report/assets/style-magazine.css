@@ -49,6 +49,7 @@
   .cols h2, .cols h3 { font-family: var(--head); }
   .cols code { font-size: 0.82em; }
   @media (min-width: 900px), print { .cols.three { column-count: 3; } }
+  .split > .cols { column-count: 1; }  /* text beside a sidebar: one serif column */
   @media (max-width: 719px) { .cols { text-align: left; hyphens: manual; } }
   .dropcap::first-letter { float: left; font: 800 3.7em/0.78 var(--head); color: var(--hl); margin: 0.07em 0.09em 0 0; }
 
@@ -101,6 +102,7 @@
     header.cover, header.cover * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     section.part { break-before: page; margin-top: 0; }
     .cols { font-size: 10.2pt; }
+    .bignums { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
     .bignums b { font-size: 26pt; }
     blockquote.pull { font-size: 15pt; }
   }
