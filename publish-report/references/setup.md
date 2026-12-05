@@ -24,6 +24,15 @@ Read this when setting the skill up, changing where reports go, or when a publis
   (`pdf` whenever the report folder holds a PDF). `--rebuild-gallery`
   regenerates it; `--pdf-missing` makes `<slug>.pdf` for every report that
   has none, records it in `meta.json` and rebuilds the gallery.
+- **Light/dark everywhere** (`scripts/theme.py`): every page on the site,
+  the gallery included, follows the system theme and has a switch whose choice
+  (`localStorage` key `report-theme`) carries across pages. Publishing themes
+  the report's own page and every other `.html`/`.css` in its folder: a dark
+  block the switch can't override is rewritten into the guarded form; a page
+  with no dark theme gets one (matching colours for gcov line listings, the
+  browser's dark rendering for unstyled pages, an inverted rendering for
+  anything else). `--theme-all` does the same for the whole site, e.g. after
+  copying generated pages into a report folder; it is safe to re-run.
 - Same `--slug` ⇒ same file and URL: re-publishing updates the report in
   place. Use a new slug only when the user wants a separate report. Before
   reusing a slug you didn't create in this session, `--list` and confirm you
@@ -56,8 +65,9 @@ effective values with `publish_report.py --config`.
 | `author` | `PUBLISH_REPORT_AUTHOR` | Byline for the header's Author item, used verbatim; empty = ask the user and save it |
 | `reports_dir` | `PUBLISH_REPORT_DIR` | Folder reports are saved to (`~` and `$VARS` expanded) |
 | `base_url` | `PUBLISH_REPORT_URL` | URL serving that folder; a path prefix (`http://host:8080/reports/`) is fine |
+| `style` | `PUBLISH_REPORT_STYLE` | Report style for a page without `<meta name="report-style">`: `classic`, `brief` (default) or `magazine` |
 | `pdf` | `PUBLISH_REPORT_PDF` | `true`: every publish also makes the PDF (`--no-pdf` to skip one) |
-| `pdf_browser` | `PUBLISH_REPORT_BROWSER` | Chromium/Chrome/Edge used for PDFs; empty = auto-detect (`report_pdf.py --which`) |
+| `pdf_browser` | `PUBLISH_REPORT_BROWSER` | Chromium/Chrome/Edge used for PDFs; empty = auto-detect (`report_pdf.py --which`). Pages with a running head (magazine style) prefer a Chromium 131+, which can draw page numbers |
 | `pdf_page_size` | | CSS `@page` size: `Letter` (default), `A4`, `Letter landscape` |
 | `pdf_wait_ms` | | Time the page's scripts get to render before printing (default 5000) |
 | `bind` | `PUBLISH_REPORT_BIND` | Built-in server's listen address; empty = host of `base_url`; `0.0.0.0` = LAN |

@@ -5,16 +5,30 @@ for **the reader finding the answer in ten seconds** and trusting it.
 
 ## Structure
 
-1. **Header** — title (2–4 words), one-line subtitle stating scope, a meta row:
-   date (absolute, `2026-10-18`), author, source/scope (build ID, branch,
-   target board, data window).
-2. **Summary** — 2–4 sentences or ≤5 bullets. The conclusion, not the
-   process. If there is a recommendation or ask, it goes here, bolded.
-3. **Key numbers** (optional) — 2–4 stat tiles. Only numbers the reader
-   should remember; each with a unit and a comparison ("+38 ms vs. 23.09").
-4. **Findings** — one `<section>` per finding, heading phrased as a claim
-   ("Boot stalls in the PCIe probe", not "PCIe"). Evidence directly under it.
-5. **Details / appendix** — method, raw tables, logs, in `<details>` blocks.
+Three styles share one stylesheet base and these rules (`<meta name="report-style">`):
+
+- **classic** — header with a meta row (date, author, scope), a `.summary` box
+  with the answer and the ask, 2–4 `.stats` tiles, then single-column sections
+  whose headings are claims, then `<details>`. Best for status pages and short
+  results.
+- **brief** — a dense printed brief, pictured, two columns; detailed below.
+- **magazine** — a feature story with a cover and parts: `references/magazine.md`.
+
+The brief:
+
+1. **Header** — title (2–4 words) and an italic `.byline`: who it was written
+   for, the absolute date (`18 October 2026`), the author, the scope (build ID,
+   branch, board, data window) and the honest caveat ("samples are small").
+2. **Lede** — one paragraph with a bold run-in (`<b>X in one paragraph.</b>`):
+   the conclusion, what it rests on, and what each figure shows. A
+   recommendation or ask goes here, bolded.
+3. **Figure** — a full-width diagram of the system, process or story
+   (`references/diagrams.md`). It is the page's centrepiece, not decoration.
+4. **Findings in two columns** — `.cols` blocks; headings phrased as claims
+   ("Boot stalls in the PCIe probe", not "PCIe"); numbered or bulleted lists
+   with bold run-in leads. Alternate blocks with further figures.
+5. **Panel** — boxed close: what to do or open next, often with a small table.
+6. **Details / appendix** — method, raw tables, logs, in `<details>` blocks.
 
 Length: as short as the evidence allows. Cut anything the reader won't act on.
 
@@ -29,20 +43,25 @@ Length: as short as the evidence allows. Cut anything the reader won't act on.
   tables use `font-variant-numeric: tabular-nums`. Body 16px, line length
   ≤ 72ch.
 - Spacing: one rhythm (`--space` multiples). Sections separated by space, not
-  rules.
+  rules. Print is denser (10 pt body) and always two-column where `.cols` is used.
+- One colour meaning per page (e.g. blue = measured or learned, orange = set by
+  hand, grey = plumbing), stated in the figure key and caption.
 
-## Components (assets/report.css; example in assets/report-template.html)
+## Components (assets/report.css; shown in assets/template-classic.html and template-brief.html)
 
 | Class | Use |
 |---|---|
-| `.summary` | The opening answer box |
-| `.stats` / `.stat` | Key-number tiles (grid, wraps on phone) |
+| `.byline` / `.lede` | Who, when, scope / the opening paragraph |
+| `figure.diagram`, `.fig-head`, `.key`, `.dot` | Titled full-width figure with a colour key |
+| `.flow` `.group` `.node` `.arrow` `.stage` `.bars` `.meter` | HTML diagrams (see `references/diagrams.md`) |
+| `.cols` / `.split` | Two flowing columns / two explicit columns |
+| `ol.runin`, `ul.runin` | Lists with bold run-in leads |
+| `.panel` | Neutral boxed section (closing "next" box) |
+| `.summary`, `.stats` / `.stat` | Boxed summary and key-number tiles (dashboards) |
 | `.callout.info|.good|.warn|.bad` | One important note; max one or two per page |
 | `.table-wrap > table` | Any table; wrapper scrolls horizontally on phone |
 | `.pill.good|.warn|.bad` | Inline status |
-| `figure > svg + figcaption` | Charts/diagrams; caption says what to notice |
-| `details > summary` | Logs, raw data, method |
-| `pre > code` | Logs/commands; keep excerpts short, link or attach the rest |
+| `details > summary`, `pre > code` | Logs, raw data, method; keep excerpts short |
 
 ## Charts
 
@@ -87,4 +106,8 @@ default, every `<details>` forced open. Design for that too:
   numbers in visible text or a table as well.
 - Wide tables are cut at the page edge; keep columns few or use
   `pdf_page_size: "Letter landscape"`.
-- `break-inside: avoid` on cards, figures and stat tiles keeps them whole.
+- `break-inside: avoid` on cards, figures, nodes and stat tiles keeps them
+  whole; a figure taller than about half a page may jump to the next page and
+  leave a gap, so keep diagrams compact.
+- `.cols` is two columns on paper; a long block balances across a page break,
+  which is fine on paper but is another reason to keep blocks short.

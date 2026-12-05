@@ -7,6 +7,7 @@
   publish_report.py --config            # show the effective configuration
   publish_report.py --rebuild-gallery   # regenerate <reports_dir>/index.html
   publish_report.py --pdf-missing       # make <slug>.pdf for every report without a PDF
+  publish_report.py --theme-all         # give every published page a switchable light/dark theme
 
 The page is saved as <reports_dir>/<slug>/index.html and served at
 <base_url>/<slug>/. Re-publishing with the same slug replaces it in place.
@@ -36,6 +37,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from report_config import load_config  # noqa: E402
 from skeleton import ensure_skeleton  # noqa: E402
 from report_pdf import render_pdf  # noqa: E402
+from theme import ensure_theme, theme_dir  # noqa: E402
 
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,79}$")
 
@@ -90,6 +92,10 @@ def gallery_row(e):
 
 
 def gallery_html(items):
+    return ensure_theme(_gallery_html(items))[0]
+
+
+def _gallery_html(items):
     rows = "\n".join(gallery_row(e) for e in items) or "<li>No reports yet.</li>"
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -144,6 +150,8 @@ def main():
     ap.add_argument("--out", type=Path, help="output file for --fetch (default ./<slug>.html)")
     ap.add_argument("--config", action="store_true", help="print the effective configuration")
     ap.add_argument("--rebuild-gallery", action="store_true", help="regenerate the gallery index.html")
+    ap.add_argument("--theme-all", action="store_true",
+                    help="give every published page and stylesheet a switchable light/dark theme")
     ap.add_argument("--pdf-missing", action="store_true",
                     help="make <slug>.pdf for each published report that has no PDF, then rebuild the gallery")
     args = ap.parse_args()
@@ -157,6 +165,24 @@ def main():
     if args.rebuild_gallery:
         atomic_write(root / "index.html", gallery_html(entries(root)).encode())
         print(f"Rebuilt gallery {root / 'index.html'}  ({base})")
+        return
+    if args.theme_all:
+        n = 0
+        for d in sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswith(".")):
+            for rel, changes in theme_dir(d).items():
+                n += 1
+                print(f"THEMED {d.name}/{rel}: {'; '.join(changes)}")
+        for page in sorted(root.glob("*.html")):
+            if page.name == "index.html":
+                continue
+            text = page.read_text(encoding="utf-8", errors="replace")
+            new, changes = ensure_theme(text)
+            if changes:
+                atomic_write(page, new.encode("utf-8"))
+                n += 1
+                print(f"THEMED {page.name}: {'; '.join(changes)}")
+        atomic_write(root / "index.html", gallery_html(entries(root)).encode())
+        print(f"Themed {n} file(s); rebuilt gallery {root / 'index.html'}")
         return
     if args.pdf_missing:
         failed = 0
@@ -235,6 +261,9 @@ def main():
 
     atomic_write(root / args.slug / "index.html", page_text.encode("utf-8"))
     atomic_write(root / args.slug / "meta.json", json.dumps(meta, indent=2).encode())
+    themed = theme_dir(root / args.slug, skip=[root / args.slug / "index.html"])
+    if themed:
+        print(f"NOTE:  gave {len(themed)} other file(s) in {args.slug}/ a switchable light/dark theme")
     atomic_write(root / "index.html", gallery_html(entries(root)).encode())
 
     url = f"{base}{args.slug}/"

@@ -17,7 +17,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from skeleton import ensure_skeleton  # noqa: E402
+from skeleton import ensure_skeleton, STYLE_META_RE, STYLES  # noqa: E402
 
 MAX_BYTES = 16 * 1024 * 1024
 SCRIPT_HOSTS = (
@@ -41,6 +41,11 @@ SECRET_PATTERNS = [
 PRIVATE_IP = re.compile(r"\b(10\.\d{1,3}|192\.168|172\.(1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}\b")
 
 
+VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta",
+        "source", "track", "wbr"}
+COLS_MAX_WORDS = 900   # about one printed page in two columns
+
+
 class Scan(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -51,9 +56,17 @@ class Scan(HTMLParser):
         self.lang = None
         self.svgs = self.svgs_labelled = 0
         self._svg_depth = 0
+        self._cols_depth = 0          # open-element depth inside a .cols block (0 = outside)
+        self._cols_words = 0
+        self.cols_blocks = []         # word count of each .cols block
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        if tag not in VOID:
+            if self._cols_depth:
+                self._cols_depth += 1
+            elif "cols" in (a.get("class") or "").split():
+                self._cols_depth, self._cols_words = 1, 0
         if tag == "html":
             self.lang = a.get("lang")
         elif tag == "title" and not self._svg_depth:
@@ -78,12 +91,18 @@ class Scan(HTMLParser):
                 self.svgs_labelled += 1
 
     def handle_endtag(self, tag):
+        if self._cols_depth and tag not in VOID:
+            self._cols_depth -= 1
+            if not self._cols_depth:
+                self.cols_blocks.append(self._cols_words)
         if tag == "title":
             self._in_title = False
         elif tag == "svg" and self._svg_depth:
             self._svg_depth -= 1
 
     def handle_data(self, data):
+        if self._cols_depth:
+            self._cols_words += len(data.split())
         if self._in_title:
             self.title += data
 
@@ -153,6 +172,18 @@ def check_text(html: str):
 
     if s.svgs > s.svgs_labelled:
         warns.append(f"{s.svgs - s.svgs_labelled} <svg> element(s) lack aria-label/aria-hidden")
+    m = STYLE_META_RE.search(html)
+    if m and m.group(1).lower() not in STYLES + ("none",):
+        errors.append(f'report-style "{m.group(1)}" is not one of {", ".join(STYLES)} (or none)')
+    if 'data-report-style="magazine"' in html:
+        if 'class="cover"' not in html:
+            warns.append('magazine style without a <header class="cover">: the page opens without its cover band')
+        if 'class="part"' not in html:
+            warns.append('magazine style without any <section class="part">: nothing starts a new page in the PDF')
+    for i, n in enumerate(s.cols_blocks, 1):
+        if n > COLS_MAX_WORDS:
+            warns.append(f".cols block {i} holds {n} words; split it near a page each "
+                         "(about 600) with a figure between, or on screen the reader scrolls back up")
     if re.search(r"<table(?![^>]*class=)", html) and "table-wrap" not in html:
         warns.append("tables not wrapped in .table-wrap; they may overflow on phones")
     if re.search(r"(?<![-\w])width\s*:\s*(\d{4,}|[89]\d\d)px", html):
@@ -164,7 +195,10 @@ def check_text(html: str):
     ips = sorted({m.group(0) for m in PRIVATE_IP.finditer(html)})
     if ips:
         warns.append(f"private IP addresses present ({', '.join(ips[:5])}); confirm the audience may see them")
-    for ph in ("Finding phrased as a claim", "Name or role", "paste only the relevant lines"):
+    for ph in ("inding phrased as a claim", "Name or role", "paste only the relevant lines",
+               "configured author, verbatim", "The result in one paragraph.</b> The conclusion first",
+               "what arrives, and from where", "Report Title <em>Here</em>",
+               "Title Words · what it is about", "Open on the moment: a scene"):
         if ph in html:
             warns.append(f'template placeholder text still present: "{ph}"')
 

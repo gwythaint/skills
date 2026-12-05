@@ -27,6 +27,10 @@ DEFAULTS = {
     # Text for the Author item in each report's header meta row, used verbatim.
     # Empty = not configured yet (the agent asks the user and saves it).
     "author": "",
+    # Default report style when a page names none: "classic" (single column,
+    # summary box and tiles), "brief" (figures between two-column text) or
+    # "magazine" (cover band, serif columns, parts, sidebars).
+    "style": "brief",
     # true: every publish also writes <slug>/<slug>.pdf (same as --pdf).
     "pdf": False,
     # Chromium-family browser used to print PDFs. Empty = auto-detect.
@@ -44,6 +48,7 @@ ENV = {
     "author": "PUBLISH_REPORT_AUTHOR",
     "pdf": "PUBLISH_REPORT_PDF",
     "pdf_browser": "PUBLISH_REPORT_BROWSER",
+    "style": "PUBLISH_REPORT_STYLE",
 }
 
 

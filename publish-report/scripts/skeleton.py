@@ -8,6 +8,8 @@ import html as htmllib
 import os
 import re
 
+from theme import ensure_theme
+
 DOCTYPE_RE = re.compile(r"^\s*<!doctype\s+html[^>]*>", re.I)
 HTML_OPEN_RE = re.compile(r"<html\b[^>]*>", re.I)
 HEAD_OPEN_RE = re.compile(r"<head\b[^>]*>", re.I)
@@ -44,7 +46,24 @@ def _fallback_title(page, fallback):
 
 ASSETS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets")
 STYLE_OPEN_RE = re.compile(r"<style\b[^>]*>(.*?)</style\s*>", re.I | re.S)
-OPT_OUT_RE = re.compile(r"<meta\b[^>]*\bname\s*=\s*[\"']?report-style[\"']?[^>]*\bcontent\s*=\s*[\"']?none", re.I)
+STYLE_META_RE = re.compile(r"<meta\b[^>]*\bname\s*=\s*[\"']?report-style[\"']?[^>]*\bcontent\s*=\s*[\"']?([\w-]+)", re.I)
+STYLES = ("classic", "brief", "magazine")
+DEFAULT_STYLE = "brief"
+
+
+def page_style(page, default=None):
+    """The page's report style: its <meta name="report-style">, else the configured
+    default. "none" means the page brings its own stylesheet."""
+    m = STYLE_META_RE.search(page)
+    if m:
+        return m.group(1).lower()
+    if default is None:
+        try:
+            from report_config import load_config
+            default = load_config().get("style") or DEFAULT_STYLE
+        except SystemExit:
+            default = DEFAULT_STYLE
+    return default
 
 
 def _asset(name):
@@ -52,23 +71,31 @@ def _asset(name):
         return f.read()
 
 
-def ensure_skeleton(page: str, fallback_title: str = "Report"):
+def ensure_skeleton(page: str, fallback_title: str = "Report", style=None):
     """The page as published: the document skeleton it leaves out and, for a page
     that brings no theme of its own (no --bg token in its styles), the standard
     report stylesheet (assets/report.css, before the page's own styles, so they
     still override it) and the light/dark toggle (assets/report-theme.js).
-    <meta name="report-style" content="none"> turns the stylesheet off."""
+    <meta name="report-style" content="classic|brief|magazine"> picks the style
+    layer added on top (default: config "style"); content="none" turns it off."""
     out, added = _ensure_skeleton(page, fallback_title)
     own_css = "".join(m.group(1) for m in STYLE_OPEN_RE.finditer(out))
-    if "--bg:" not in own_css and not OPT_OUT_RE.search(out):
+    style = page_style(out, style)
+    if "--bg:" not in own_css and style != "none":
+        if style not in STYLES:
+            style = DEFAULT_STYLE
         m = re.search(r"</title\s*>|<head\b[^>]*>", out, re.I)
-        style = "\n<style>\n" + _asset("report.css") + "</style>"
-        out = out[:m.end()] + style + out[m.end():]
-        added.append("standard stylesheet")
+        css = _asset("report.css") + _asset(f"style-{style}.css")
+        out = out[:m.end()] + f'\n<style data-report-style="{style}">\n' + css + "</style>" + out[m.end():]
+        added.append(f"standard stylesheet ({style})")
         if "report-theme" not in out:
             i = out.lower().rfind("</body")
             out = out[:i] + "<script>\n" + _asset("report-theme.js") + "</script>\n" + out[i:]
             added.append("theme toggle")
+    # A page that brings its own theme still gets a switch (and an unswitchable
+    # dark block is made switchable); its dark theme itself is the checker's job.
+    out, changes = ensure_theme(out, shim=False)
+    added.extend(changes)
     return out, added
 
 

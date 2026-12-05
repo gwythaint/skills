@@ -35,45 +35,56 @@ theme script yourself**: that boilerplate costs more than the report.
 
 1. **Only verified content.** Numbers, logs and conclusions you observed in this
    session. Mark inferences as inferred; never invent data for a chart.
-2. **Plan in one breath:** the reader and the one insight → the summary. Shape:
-   Summary → key numbers → findings (headings are claims) → next steps →
-   appendix (`<details>`). Title: 2–4 words, never "Report: …".
+2. **Pick the style**, then plan in one breath: the reader, the one insight,
+   and **the picture** (what structure would the reader otherwise rebuild in
+   their head: a flow, a timeline, stages, shares). Title: 2–4 words, never
+   "Report: …". The user's choice wins; else config `style` (default `brief`).
+
+   | `report-style` | For | Shape | Template · guide |
+   |---|---|---|---|
+   | `classic` | status pages, dashboards, short results | header + meta row → `.summary` box → `.stats` tiles → single-column sections (headings are claims) → `<details>` | `assets/template-classic.html` · `references/design.md` |
+   | `brief` | investigations, designs, explanations for engineers | title + `.byline` → `.lede` → full-width figure → `.cols` of findings → figure → `.cols` → `.panel` → `<details>` | `assets/template-brief.html` · `references/diagrams.md` |
+   | `magazine` | a story told to a wider audience: a project's arc, a milestone, a write-up meant to be read end to end and printed | dark `header.cover` (kicker, h1 with `<em>`, standfirst, hero figure) → `.cols` with `.dropcap` → `.bignums` → byline → `nav.inside` → one `section.part` per part (each a new PDF page, with running foot and page numbers) | `assets/template-magazine.html` · `references/magazine.md` |
+
 3. **Author** = `python3 $S/scripts/publish_report.py --config` → `author`,
    verbatim (nothing appended). If empty, ask the user and save it to
    `$S/config.json`.
 4. **Write the fragment** with one Write, to a draft path outside the reports
-   directory (e.g. the scratchpad or `./reports/<slug>/index.html`). Don't read
-   the template unless you need an example: the classes below are all there is.
+   directory (e.g. the scratchpad or `./reports/<slug>/index.html`). Start from
+   the style's template (read it: it shows every class in use) and read the
+   style's guide; read `references/diagrams.md` before drawing any diagram.
+   Every fragment starts:
 
    ```html
    <title>Two To Four Words</title>
    <meta name="description" content="One sentence: what the report concludes.">
-   <main>
-     <header><h1>…</h1><p class="subtitle">scope</p>
-       <ul class="meta"><li><b>Date</b> 2026-10-18</li><li><b>Author</b> …</li><li><b>Scope</b> <code>…</code></li></ul></header>
-     <section class="summary"><h2>Summary</h2><p>… <strong>the ask</strong></p></section>
-     <div class="stats"><div class="stat"><div class="label">…</div><div class="value">…</div><div class="delta">…</div></div></div>
-     <section><h2>Claim</h2> … </section>
-     <footer>Generated 2026-10-18 · Source: …</footer>
-   </main>
+   <meta name="report-style" content="brief">   <!-- classic | brief | magazine -->
+   <main> … <footer>Generated 2026-10-18 · Source: …</footer></main>
    ```
+
+   Classes shared by all three styles (magazine adds its own, listed in
+   `references/magazine.md`):
 
    | Class / element | Use |
    |---|---|
-   | `.summary` | opening answer box |
-   | `.stats > .stat > .label .value .delta` | key-number tiles; `.delta.up-bad/.down-bad/.up-good/.down-good` colour the change |
-   | `.callout.info/.good/.warn/.bad` | one or two important notes |
-   | `.table-wrap > table`, `td.num` / `th.num` | every table (scrolls on phones); numbers right-aligned |
-   | `.pill.good/.warn/.bad` | status, always with a word |
-   | `figure > svg + figcaption` | inline SVG chart: `viewBox`, `role="img"`, `aria-label`, colours `var(--accent)` `var(--good)` `var(--bad)` `var(--muted)` |
+   | `.byline`, `.lede` | italic who/when/scope line; opening paragraph with a bold run-in |
+   | `figure.diagram > .fig-head (b + ul.key) … figcaption` | full-width titled figure with a colour key (`.dot.accent/.warn/.good/.bad`, plain = muted) |
+   | `.flow` `.group` `.node` `.arrow` (`.down`, `data-label`) | box-and-arrow diagram in HTML: rows, fan-outs, labelled arrows; vertical on phones |
+   | `.stage > .n + b` · `.mark` · `.bars` / `.meter` (`--v`) | numbered bands · inline numbered mark · small level bars inside a box |
+   | `.scroll > svg` | timeline or free drawing: `viewBox`, `role="img"`, `aria-label`, colours only `var(--…)` |
+   | `.cols` · `.split` (`.wide-left/-right`) | two flowing columns (≤ ~600 words per block) · two explicit columns (code beside notes) |
+   | `ol.runin` / `ul.runin` | lists whose items start with a bold lead (`<b>★ 26 August.</b>`) |
+   | `.panel` · `.callout.info/.good/.warn/.bad` | boxed closing panel · one or two important notes |
+   | `.table-wrap > table`, `td.num` · `.pill.good/.warn/.bad` | every table; numbers right-aligned · status, always with a word |
+   | `.stats > .stat` · `.summary` | key-number tiles · boxed summary, for dashboards and status pages |
    | `details > summary`, `pre > code` | method, logs (trim them: the PDF prints them open) |
 
    Tokens for any extra `<style>`: `--bg --surface --text --muted --border
    --accent --good --warn --bad` (+ `-soft`), `--code-bg --space --radius`.
    Rules: one file; scripts only from cdnjs/jsdelivr/unpkg with an exact
    version; ≤ 16 MB; no secrets, internal hostnames or customer data unless the
-   user cleared that audience. Charts beyond a few bars, accessibility and PDF
-   layout details: `references/design.md`.
+   user cleared that audience. Charts, accessibility and PDF layout:
+   `references/design.md`.
 5. **Publish** (it runs the checker first and refuses on errors, so no separate
    check is needed):
 
@@ -84,6 +95,10 @@ theme script yourself**: that boilerplate costs more than the report.
    `--pdf` when the user wants a PDF or it will be emailed/printed/archived.
    Same slug = update in place; before reusing a slug you didn't create this
    session, check `--list`. Fix any ERROR it prints and run it again.
+   Every page gets light/dark and the theme switch: publishing adds the switch
+   to a page with its own theme, and gives every other HTML file in the
+   report's folder (generated coverage listings, llvm-cov HTML) a switchable
+   dark theme. Files copied in later: `publish_report.py --theme-all`.
 6. **Hand back** one line: what the report concludes, and the URL (and PDF
    link). Don't paste the report into chat. If it will be posted somewhere, add
    a 2–3 line ready-to-paste blurb with the link.

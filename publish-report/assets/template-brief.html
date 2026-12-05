@@ -1,0 +1,102 @@
+<title>Report Title Here</title>
+<meta name="description" content="One sentence saying what this report concludes.">
+<meta name="report-style" content="brief">
+<!-- No CSS or theme script needed: publishing adds assets/report.css and the light/dark
+     toggle. Use the classes below; add a small <style> only for something they lack.
+     Shape: header -> lede -> full-width figure -> two columns -> figure -> two columns -> panel. -->
+<main>
+  <header>
+    <h1>Report Title Here</h1>
+    <p class="byline">Written for the platform team on 18 October 2026 by configured author, verbatim. Scope: <code>branch / build / target</code>; samples are small.</p>
+  </header>
+
+  <p class="lede"><b>The result in one paragraph.</b> The conclusion first, then what it rests on, in
+    three to five sentences. Say what each figure below shows so the reader knows where to look.
+    <strong>The recommendation or ask, bolded.</strong></p>
+
+  <figure class="diagram">
+    <div class="fig-head"><b>How a request becomes a reply</b>
+      <ul class="key"><li><i class="dot accent"></i>measured</li><li><i class="dot warn"></i>set by hand</li><li><i class="dot"></i>plumbing</li></ul></div>
+    <div class="flow">
+      <div class="node narrow"><b>Input</b><p>what arrives, and from where</p></div>
+      <span class="arrow" aria-hidden="true"></span>
+      <div class="node wide"><b>One table</b><p>filled by the same code live, in replay and in test</p></div>
+    </div>
+    <span class="arrow down" aria-hidden="true"></span>
+    <div class="group">
+      <div class="node warn"><b>Stage A</b><span class="tag"><i class="dot warn"></i>set by hand</span><p>what it does, in a sentence</p></div>
+      <div class="node accent"><b>Stage B</b><span class="tag"><i class="dot accent"></i>fitted on data</span>
+        <div class="bars"><span>left</span><div class="meter accent"><span style="--v:72%"></span></div><b>72%</b>
+          <span>right</span><div class="meter"><span style="--v:28%"></span></div><span>28%</span></div></div>
+      <div class="node"><b>Stage C</b><span class="tag"><i class="dot"></i>plumbing</span><p>what it does</p></div>
+    </div>
+    <span class="arrow down" aria-hidden="true" data-label="one result"></span>
+    <div class="node"><b>Output</b><p>what leaves, and what is recorded with it</p></div>
+    <figcaption>What the reader should notice. Orange: set by hand. Blue: measured.</figcaption>
+  </figure>
+
+  <div class="cols">
+    <h2>A finding phrased as a claim</h2>
+    <ol class="runin">
+      <li><b>14 July.</b> One step of the story, with the number that matters: <code>path/to/file.c:120</code>.</li>
+      <li><b>August.</b> Another step. Say what was measured and what is inferred.</li>
+      <li><b>★ 26 August.</b> A breakthrough, marked the same way on the timeline.</li>
+    </ol>
+    <h2>A second claim</h2>
+    <p>Prose flows from the left column into the right. Keep one block to about a page of text;
+      put the next figure between blocks rather than making the reader scroll back up.</p>
+    <div class="callout warn"><p><strong>Caveat.</strong> What was not measured, or is inferred.</p></div>
+    <h2>Next steps</h2>
+    <ul class="runin"><li><b>Concrete action.</b> Owner (by role), date.</li></ul>
+  </div>
+
+  <figure class="diagram">
+    <div class="fig-head"><b>Timeline: 14 July to 4 December 2026</b>
+      <ul class="key"><li><i class="dot accent"></i>measured</li><li><i class="dot warn"></i>set by hand</li></ul></div>
+    <div class="scroll">
+    <svg viewBox="0 0 900 120" role="img" aria-label="Timeline: work began 14 July; stage A ran from August, stage B from October to December">
+      <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+      <g font-family="system-ui, sans-serif" font-size="12" fill="var(--muted)">
+        <line x1="20" y1="30" x2="880" y2="30" stroke="var(--text)" stroke-width="1.5"/>
+        <text x="20" y="54">14 Jul</text><text x="190" y="54">Aug</text><text x="400" y="54">Sep</text><text x="600" y="54">Oct</text><text x="840" y="54">Dec</text>
+        <circle cx="20" cy="30" r="9" fill="var(--text)"/><text x="20" y="34" font-size="10" font-weight="700" fill="var(--bg)" text-anchor="middle">1</text>
+        <circle cx="230" cy="30" r="9" fill="var(--text)"/><text x="230" y="34" font-size="10" font-weight="700" fill="var(--bg)" text-anchor="middle">2</text>
+        <circle cx="340" cy="30" r="12" fill="none" stroke="var(--text)" stroke-width="1.5"/><circle cx="340" cy="30" r="9" fill="var(--text)"/><text x="340" y="34" font-size="10" font-weight="700" fill="var(--bg)" text-anchor="middle">3</text>
+        <rect x="190" y="70" width="690" height="12" rx="3" fill="var(--warn)"/><text x="182" y="80" text-anchor="end">Stage A</text>
+        <rect x="600" y="92" width="280" height="12" rx="3" fill="var(--accent)"/><text x="592" y="102" text-anchor="end">Stage B, 1.9 million rows</text>
+      </g>
+    </svg>
+    </div>
+    <figcaption>Ringed marks (★ in the list): the breakthroughs. Bars: when work on each part began.</figcaption>
+  </figure>
+
+  <div class="split wide-left">
+    <pre><code># Simplified: the names are mine, not the real code's.
+while running:
+    table = read()        # 1 SENSE
+    best = max(parts)     # 2 DECIDE
+    send(act(best))       # 3 ACT</code></pre>
+    <ul class="runin">
+      <li><b>Small parts decide.</b> A short explanation beside the code it explains.</li>
+      <li><b>Tested before shipped.</b> Another point, one or two sentences.</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <p><b>Try it.</b> Where the reader goes next, and what to look for.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Item</th><th>Status</th><th class="num">Value</th></tr></thead>
+        <tbody>
+          <tr><td><code>case_001</code></td><td><span class="pill good">Pass</span></td><td class="num">12.4</td></tr>
+          <tr><td><code>case_002</code></td><td><span class="pill bad">Fail</span></td><td class="num">48.0</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <details><summary>Method</summary><p>Commands run; versions.</p></details>
+  <details><summary>Log excerpt</summary><pre><code>only the relevant lines</code></pre></details>
+
+  <footer>Generated 2026-10-18 · Source: where the data came from</footer>
+</main>
